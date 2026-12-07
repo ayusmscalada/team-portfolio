@@ -1,0 +1,106 @@
+.section {
+  padding-block: var(--section-pad);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 16px;
+  list-style: none;
+  padding: 0;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.top h3 {
+  flex: 1;
+  font-size: var(--text-lg);
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--accent);
+}
+
+.level {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.bar {
+  display: block;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent-fill);
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform 1.1s var(--ease-out) calc(var(--delay, 0ms) + 250ms);
+}
+
+/* The bar fills when its card scrolls into view. */
+.card[data-in='true'] .bar span {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar span {
+    transform: none;
+    transition: none;
+  }
+}
+
+.desc {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+  list-style: none;
+  padding: 0;
+}
+
+.skills li {
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.skills li[data-core='true'] {
+  border-color: var(--line-strong);
+  color: var(--text);
+}

@@ -1,0 +1,97 @@
+.section {
+  padding-top: var(--section-pad);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(36px, 6vw, 72px) clamp(20px, 4vw, 48px);
+  text-align: center;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.email,
+.copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 50px;
+  padding-inline: 22px;
+  border-radius: 10px;
+  font-size: 15.5px;
+  font-weight: 600;
+  transition: background-color 0.2s;
+}
+
+.email {
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  overflow-wrap: anywhere;
+}
+
+.email:hover {
+  background: color-mix(in srgb, var(--accent-fill) 85%, #fff);
+}
+
+.copy {
+  border: 1px solid var(--line-strong);
+}
+
+.copy:hover {
+  background: var(--surface);
+}
+
+.socials {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 28px;
+  list-style: none;
+  padding: 0;
+}
+
+.socials a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--text-muted);
+  transition: color 0.2s, background-color 0.2s;
+}
+
+.socials a:hover {
+  color: var(--text);
+  background: var(--surface);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-block: 40px;
+  font-size: 14px;
+  color: var(--text-dim);
+}
+
+.top {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+}
+
+.top:hover {
+  color: var(--text);
+}

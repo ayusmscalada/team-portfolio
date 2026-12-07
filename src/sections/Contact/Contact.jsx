@@ -104,8 +104,7 @@ export function Contact() {
 
           <div className={s.col}>
             <h3>Contact</h3>
-            {team.email && <a href={`mailto:${team.email}`}>{team.email}</a>}
-            {team.location && <span>{team.location}</span>}
+            {team.email && <a href={`mailto:${team.email}`}>Contact Us</a>}
             {team.deckUrl && (
               <a href={team.deckUrl} target="_blank" rel="noopener">
                 Our deck ↗

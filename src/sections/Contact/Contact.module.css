@@ -1,87 +1,209 @@
 .section {
   padding-top: var(--section-pad);
+  overflow: hidden;
 }
 
-.panel {
+/* ---- call to action ------------------------------------------------------ */
+
+.cta {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: clamp(32px, 5vw, 80px);
+  align-items: end;
+  padding: clamp(36px, 6vw, 88px);
+  border-radius: 32px;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--bg-elev), var(--bg-elev)) padding-box,
+    linear-gradient(140deg, color-mix(in srgb, var(--accent-fill) 70%, transparent), var(--line) 40%, var(--line) 60%, color-mix(in srgb, var(--accent-2) 60%, transparent)) border-box;
+}
+
+/* Brand gradient mesh + grid in the corner. */
+.ctaGlow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 60% 80% at 0% 0%, color-mix(in srgb, var(--accent-fill) 26%, transparent), transparent 70%),
+    radial-gradient(ellipse 50% 70% at 100% 100%, color-mix(in srgb, var(--accent-2) 18%, transparent), transparent 70%);
+}
+
+.ctaGlow::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 40px 40px;
+  -webkit-mask-image: radial-gradient(ellipse at 100% 0%, #000, transparent 60%);
+  mask-image: radial-gradient(ellipse at 100% 0%, #000, transparent 60%);
+}
+
+.ctaMain {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  padding: clamp(36px, 6vw, 72px) clamp(20px, 4vw, 48px);
-  text-align: center;
+  align-items: flex-start;
+  gap: 24px;
 }
 
-.actions {
+.title {
+  max-width: 14ch;
+  font-size: clamp(2.6rem, 1.4rem + 4.6vw, 5.6rem);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.055em;
+}
+
+.lede {
+  max-width: 48ch;
+  font-size: var(--text-lg);
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.ctaSide {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px;
+  flex-direction: column;
+  gap: 18px;
 }
 
-.email,
-.copy {
-  display: inline-flex;
+/* The email as one big link. */
+.mail {
+  display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 50px;
-  padding-inline: 22px;
-  border-radius: 10px;
-  font-size: 15.5px;
-  font-weight: 600;
-  transition: background-color 0.2s;
-}
-
-.email {
-  background: var(--accent-fill);
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 24px;
+  border-radius: 20px;
+  background: var(--grad-fill);
   color: var(--on-accent);
+  font-family: var(--font-display);
+  font-size: clamp(1.1rem, 0.9rem + 0.8vw, 1.5rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  box-shadow: 0 24px 50px -20px var(--glow);
   overflow-wrap: anywhere;
+  transition:
+    translate 0.25s var(--ease-out),
+    box-shadow 0.25s;
 }
 
-.email:hover {
-  background: color-mix(in srgb, var(--accent-fill) 85%, #fff);
+.mail small {
+  display: block;
+  margin-bottom: 4px;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0;
+  opacity: 0.8;
 }
 
-.copy {
-  border: 1px solid var(--line-strong);
+.mail svg {
+  flex: none;
+  transition: transform 0.25s var(--ease-out);
 }
 
-.copy:hover {
-  background: var(--surface);
+.mail:hover {
+  translate: 0 -3px;
+  box-shadow: 0 30px 60px -20px var(--glow);
 }
 
-.socials {
+.mail:hover svg {
+  transform: translate(3px, -3px);
+}
+
+.ctaButtons {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 28px;
-  list-style: none;
-  padding: 0;
+  gap: 10px;
 }
 
-.socials a {
-  display: inline-flex;
+.who {
+  display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
-  border-radius: 8px;
+  gap: 12px;
   font-size: 14px;
   color: var(--text-muted);
-  transition: color 0.2s, background-color 0.2s;
 }
 
-.socials a:hover {
-  color: var(--text);
-  background: var(--surface);
-}
+/* ---- footer ---------------------------------------------------------------- */
 
 .footer {
+  margin-top: clamp(72px, 10vw, 128px);
+  border-top: 1px solid var(--line);
+}
+
+.cols {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
+  gap: 40px;
+  padding-block: 56px 40px;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.brand strong {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.brand p {
+  max-width: 40ch;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14.5px;
+  color: var(--text-muted);
+}
+
+.col h3 {
+  margin-bottom: 6px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.col a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  overflow-wrap: anywhere;
+  transition: color 0.2s;
+}
+
+.col a:hover {
+  color: var(--text);
+}
+
+.legal {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  align-items: center;
   gap: 12px;
-  padding-block: 40px;
-  font-size: 14px;
+  padding-block: 20px;
+  border-top: 1px solid var(--line);
+  font-size: 13.5px;
   color: var(--text-dim);
 }
 
@@ -94,4 +216,43 @@
 
 .top:hover {
   color: var(--text);
+}
+
+/* Oversized team name, cut off by the bottom of the page. */
+.wordmark {
+  margin-bottom: -0.2em;
+  padding-inline: var(--gutter);
+  font-family: var(--font-display);
+  font-size: clamp(4rem, 15vw, 15rem);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.06em;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+  background: linear-gradient(180deg, var(--surface-2), transparent 85%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  user-select: none;
+}
+
+@media (max-width: 980px) {
+  .cta {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+  .cols {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .brand {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 560px) {
+  .cols {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
 }

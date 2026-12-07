@@ -1,21 +1,37 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import bundled from '@/data/content.json'
-import { CONTENT_CHANNEL, DRAFT_MESSAGE } from '@/content/ContentContext.jsx'
+import { CONTENT_CHANNEL, DRAFT_MESSAGE, isContent, migrate } from '@/content/ContentContext.jsx'
 import { checkAdmin, cleanupImages, hasSession, loadContent, saveContent, sessionEmail, signIn, signOut } from './api.js'
 import { EditorContext, Icon, setIn, useEditor } from './fields.jsx'
-import { AboutForm, ContactForm, ExperienceForm, HeroForm, ProfileForm, ProjectsForm, SkillsForm } from './forms.jsx'
+import { AboutForm, ContactForm, HeroForm, JourneyForm, MembersForm, ProjectsForm, ServicesForm, TeamForm, TestimonialsForm } from './forms.jsx'
 import s from './Admin.module.css'
 
 const TABS = [
-  { id: 'profile', label: 'Profile', section: 'top', Form: ProfileForm },
+  { id: 'team', label: 'Team & brand', section: 'top', Form: TeamForm },
   { id: 'hero', label: 'Hero', section: 'top', Form: HeroForm },
   { id: 'about', label: 'About', section: 'about', Form: AboutForm },
-  { id: 'skills', label: 'Skills', section: 'capabilities', Form: SkillsForm },
+  { id: 'services', label: 'Services', section: 'services', Form: ServicesForm },
+  { id: 'members', label: 'Team members', section: 'team', Form: MembersForm },
   { id: 'projects', label: 'Projects', section: 'projects', Form: ProjectsForm },
-  { id: 'experience', label: 'Experience', section: 'experience', Form: ExperienceForm },
+  { id: 'journey', label: 'Journey', section: 'journey', Form: JourneyForm },
+  { id: 'testimonials', label: 'Testimonials', section: 'testimonials', Form: TestimonialsForm },
   { id: 'contact', label: 'Contact & links', section: 'contact', Form: ContactForm },
   { id: 'data', label: 'Backup', section: null, Form: DataForm },
 ]
+
+const adminMonogram = (team = {}) =>
+  (
+    team.monogram ||
+    (team.name ?? '')
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((w) => w[0])
+      .join('') ||
+    '·'
+  )
+    .slice(0, 3)
+    .toUpperCase()
 
 /* ---- login ------------------------------------------------------------- */
 
@@ -135,7 +151,7 @@ function DataForm() {
   const fileRef = useRef(null)
   const download = () => {
     const blob = new Blob([`${JSON.stringify(draft, null, 2)}\n`], { type: 'application/json' })
-    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `portfolio-content-${new Date().toISOString().slice(0, 10)}.json` })
+    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `team-portfolio-${new Date().toISOString().slice(0, 10)}.json` })
     a.click()
     setTimeout(() => URL.revokeObjectURL(a.href), 1000)
   }
@@ -143,8 +159,8 @@ function DataForm() {
     if (!file) return
     try {
       const data = JSON.parse(await file.text())
-      if (!data?.profile || !Array.isArray(data.projects)) throw new Error('This file is not a portfolio content backup')
-      replace(data)
+      if (!isContent(data)) throw new Error('This file is not a portfolio content backup')
+      replace(migrate(data))
       notify('Backup loaded. Review it, then save to publish.')
     } catch (err) {
       notify(err.message, 'error')
@@ -177,7 +193,7 @@ export function Admin() {
   const [checking, setChecking] = useState(hasSession())
   const [saved, setSaved] = useState(null)
   const [draft, setDraft] = useState(null)
-  const [tab, setTab] = useState('profile')
+  const [tab, setTab] = useState('team')
   const [device, setDevice] = useState('desktop')
   const [status, setStatus] = useState('idle')
   const [toast, setToast] = useState(null)
@@ -192,8 +208,14 @@ export function Admin() {
   }, [])
 
   useEffect(() => {
-    document.title = 'Admin · Portfolio'
+    document.title = 'Admin · Team portfolio'
   }, [])
+
+  // The admin itself uses the team's brand colour too.
+  const accent = draft?.team?.accent
+  useEffect(() => {
+    if (accent) document.documentElement.dataset.accent = accent
+  }, [accent])
 
   // Resume a session from this tab.
   useEffect(() => {
@@ -209,12 +231,18 @@ export function Admin() {
     if (!auth) return
     loadContent()
       .then((c) => {
-        if (c) {
+        if (c && !c.team && c.profile) {
+          // Saved by the earlier single-person version: convert to the team
+          // layout (projects and their images are kept). Saving publishes it.
+          setNotice('Your saved content is from the single-person version of this site. It has been converted to the team layout (your projects are kept). Fill in the team details, then save to publish.')
+          setSaved(c)
+          setDraft(migrate(c))
+        } else if (c) {
           setSaved(c)
           setDraft(c)
         } else {
           // First run: nothing stored yet. Start from the bundled content.
-          setNotice('The backend has no portfolio content yet. This is the starter content: edit it, then save to publish.')
+          setNotice('The backend has no team content yet. This is the starter content: edit it, then save to publish.')
           setSaved(null)
           setDraft(bundled)
         }
@@ -277,7 +305,7 @@ export function Admin() {
 
   /**
    * Publishes one field right away, without publishing other unsaved edits
-   * (e.g. clearing the resume link when its file is deleted). The draft gets
+   * (e.g. clearing the deck link when its file is deleted). The draft gets
    * the same change.
    */
   const publishField = useCallback(
@@ -325,9 +353,9 @@ export function Admin() {
       <div className={s.app} data-preview={showPreview}>
         <header className={s.top}>
           <div className={s.brand}>
-            <span className={s.logo}>{(draft.profile.monogram || `${draft.profile.firstName?.[0] ?? ''}${draft.profile.lastName?.[0] ?? ''}`).slice(0, 2).toUpperCase()}</span>
+            <span className={s.logo}>{draft.team?.logo ? <img src={draft.team.logo} alt="" /> : adminMonogram(draft.team)}</span>
             <div>
-              <strong>Portfolio admin</strong>
+              <strong>{draft.team?.name || 'Team'} admin</strong>
               <span>{auth}</span>
             </div>
           </div>
@@ -341,7 +369,7 @@ export function Admin() {
             <a className={s.btnGhost} href="/" target="_blank" rel="noopener">
               {Icon.external} <span className={s.hideSm}>View site</span>
             </a>
-            <button type="button" className={s.btnGhost} disabled={!dirty || !saved} onClick={() => setDraft(saved)}>
+            <button type="button" className={s.btnGhost} disabled={!dirty || !saved} onClick={() => setDraft(migrate(saved))}>
               Discard
             </button>
             <button type="button" className={s.primary} disabled={!dirty || status === 'saving'} onClick={save} title="Ctrl/⌘ + S">

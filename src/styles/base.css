@@ -16,7 +16,7 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-behavior: smooth;
-  scroll-padding-top: var(--hud-h);
+  scroll-padding-top: calc(var(--hud-h) + 16px);
   background: var(--bg);
 }
 
@@ -33,7 +33,6 @@ body {
   font-size: var(--text-base);
   font-weight: 400;
   line-height: var(--leading-body);
-  font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -63,6 +62,11 @@ button {
   cursor: pointer;
 }
 
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
 a {
   color: inherit;
   text-decoration: none;
@@ -78,9 +82,10 @@ h1,
 h2,
 h3,
 h4 {
-  font-weight: 500;
+  font-family: var(--font-display);
+  font-weight: 650;
   line-height: var(--leading-snug);
-  letter-spacing: var(--tracking-display);
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 
@@ -88,13 +93,16 @@ p {
   text-wrap: pretty;
 }
 
-/* Emphasis = serif italic accent. Used everywhere *text* appears in data. */
+/* *Emphasis* from content = brand gradient text. */
 em {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.01em;
-  padding-right: 0.04em;
+  font-style: normal;
+  font-weight: inherit;
+  background: var(--grad-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 code,
@@ -115,17 +123,6 @@ samp {
   outline-offset: 3px;
 }
 
-/* Film grain overlay: subtle texture that keeps flat colour from feeling digital. */
-body::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  pointer-events: none;
-  opacity: var(--grain-opacity);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
 /* Theme switch uses the View Transitions API (circular reveal, see UIContext). */
 ::view-transition-old(root),
 ::view-transition-new(root) {
@@ -138,53 +135,6 @@ body::after {
 .main {
   position: relative;
   z-index: 1;
-  padding-left: var(--rail-w);
-}
-
-.gridlines {
-  position: fixed;
-  inset: 0 0 0 var(--rail-w);
-  z-index: 0;
-  pointer-events: none;
-}
-
-.gridlines > .wrap {
-  height: 100%;
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-}
-
-@media (min-width: 1024px) {
-  .gridlines > .wrap {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
-
-.gridlines span {
-  border-left: 1px solid var(--line);
-  opacity: 0.45;
-}
-
-.gridlines span:last-child {
-  border-right: 1px solid var(--line);
-}
-
-.gridlines span:nth-child(2) {
-  border-right: 1px solid var(--line);
-}
-
-.gridlines span:nth-child(n + 3) {
-  display: none;
-}
-
-@media (min-width: 1024px) {
-  .gridlines span:nth-child(2) {
-    border-right: 0;
-  }
-
-  .gridlines span:nth-child(n + 3) {
-    display: block;
-  }
 }
 
 .wrap {
@@ -194,18 +144,11 @@ body::after {
   padding-inline: var(--gutter);
 }
 
-.grid-12 {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--gutter);
-}
-
 /* ---- Text utilities -------------------------------------------------- */
 
 .label {
   font-family: var(--font-mono);
   font-size: var(--text-xs);
-  font-weight: 400;
   letter-spacing: var(--tracking-mono);
   text-transform: uppercase;
   color: var(--text-muted);
@@ -233,10 +176,11 @@ body::after {
   left: var(--space-xs);
   z-index: 200;
   padding: var(--space-2xs) var(--space-s);
+  border-radius: 8px;
   background: var(--accent-fill);
   color: var(--on-accent);
-  font-family: var(--font-mono);
   font-size: var(--text-sm);
+  font-weight: 600;
   transform: translateY(-200%);
   transition: transform var(--dur-fast);
 }
@@ -245,38 +189,179 @@ body::after {
   transform: none;
 }
 
-/* ---- Shared motion: <Reveal> and <SplitText> ------------------------- */
+/* ---- Buttons shared by sections ---------------------------------------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding-inline: 22px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s,
+    box-shadow 0.25s,
+    translate 0.2s var(--ease-out);
+}
+
+.btn:hover {
+  translate: 0 -2px;
+}
+
+.btn-primary {
+  background: var(--grad-fill);
+  color: var(--on-accent);
+  box-shadow:
+    0 10px 30px -12px var(--glow),
+    inset 0 1px 0 rgb(255 255 255 / 0.25);
+}
+
+.btn-primary:hover {
+  box-shadow:
+    0 16px 40px -12px var(--glow),
+    inset 0 1px 0 rgb(255 255 255 / 0.25);
+}
+
+.btn-ghost {
+  border: 1px solid var(--line-strong);
+  background: color-mix(in srgb, var(--bg-elev) 50%, transparent);
+  color: var(--text);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.btn-ghost:hover {
+  background: var(--surface);
+}
+
+.btn svg {
+  transition: transform 0.2s var(--ease-out);
+}
+
+.btn:hover svg {
+  transform: translate(2px, -2px);
+}
+
+/* Small pill label used above section titles and in the hero. */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 6px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg-elev) 60%, transparent);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.pill::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--grad-fill);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-fill) 20%, transparent);
+}
+
+.pill[data-live='true']::before {
+  background: var(--ok);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 22%, transparent);
+  animation: live-pulse 2s ease-in-out infinite;
+}
+
+@keyframes live-pulse {
+  50% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--ok) 0%, transparent);
+  }
+}
+
+/* Chips: tags for stacks and skills. */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chips li {
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 60%, transparent);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+/* ---- Cards ------------------------------------------------------------- */
+
+/* Plain card used across sections. A spotlight follows the pointer when a
+   section sets --mx/--my on it (see lib/spotlight.js). Hover lifts it with
+   `translate`, separate from the reveal `transform`, so the hover never
+   waits for the reveal delay. */
+.card {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card-bg);
+  transition:
+    opacity 0.6s var(--ease-out) var(--delay, 0ms),
+    transform 0.6s var(--ease-out) var(--delay, 0ms),
+    translate 0.25s var(--ease-out),
+    box-shadow 0.25s,
+    border-color 0.2s;
+}
+
+.card:hover {
+  border-color: var(--line-strong);
+  translate: 0 -3px;
+  box-shadow: var(--shadow);
+}
+
+[data-theme='light'] .card {
+  box-shadow: 0 1px 2px rgb(20 20 50 / 0.05);
+}
+
+[data-theme='light'] .card:hover {
+  box-shadow: var(--shadow);
+}
+
+.spot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--accent-fill) 13%, transparent), transparent 60%);
+  transition: opacity 0.3s;
+}
+
+.spot:hover::after {
+  opacity: 1;
+}
+
+/* ---- Shared motion: <Reveal> ------------------------------------------- */
 
 .reveal {
   opacity: 0;
-  transform: translate3d(0, 12px, 0);
+  transform: translate3d(0, 14px, 0);
   transition:
-    opacity 0.6s var(--ease-out) var(--delay, 0ms),
-    transform 0.6s var(--ease-out) var(--delay, 0ms);
+    opacity 0.7s var(--ease-out) var(--delay, 0ms),
+    transform 0.7s var(--ease-out) var(--delay, 0ms);
 }
 
 .reveal[data-in='true'] {
   opacity: 1;
-  transform: none;
-}
-
-.split-word {
-  display: inline-block;
-  overflow: hidden;
-  vertical-align: top;
-  /* room for descenders and italic overhang inside the mask */
-  padding: 0 0.06em 0.12em 0;
-  margin: 0 -0.06em -0.12em 0;
-}
-
-.split-inner {
-  display: inline-block;
-  transform: translate3d(0, 110%, 0);
-  transition: transform 1s var(--ease-out);
-  transition-delay: calc(var(--i, 0) * 45ms + var(--delay, 0ms));
-}
-
-[data-in='true'] > .split-word > .split-inner {
   transform: none;
 }
 
@@ -285,11 +370,15 @@ body::after {
     scroll-behavior: auto;
   }
 
-  .reveal,
-  .split-inner {
+  .reveal {
     opacity: 1;
     transform: none;
     transition: none;
+  }
+
+  .card:hover,
+  .btn:hover {
+    translate: none;
   }
 
   *,
@@ -300,219 +389,85 @@ body::after {
     transition-duration: 0.01ms !important;
   }
 }
-/* ---- Simple layer ------------------------------------------------------ */
-
-button, a { -webkit-tap-highlight-color: transparent; }
-html { scroll-padding-top: 88px; }
-body { font-family: var(--font-sans); }
-
-/* *Emphasis* in headings: plain accent colour. */
-em {
-  font-family: inherit;
-  font-style: normal;
-  font-weight: inherit;
-  color: var(--accent);
-}
-
-/* Plain card used across sections. */
-.card {
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--bg-elev);
-  transition:
-    opacity 0.6s var(--ease-out) var(--delay, 0ms),
-    transform 0.6s var(--ease-out) var(--delay, 0ms),
-    border-color 0.2s;
-}
-
-.card:hover {
-  border-color: var(--line-strong);
-}
-
-/* Cards: lift slightly on hover. Uses `translate`, separate from the reveal
-   `transform`, so the hover never waits for the reveal delay. */
-.card {
-  transition:
-    opacity 0.6s var(--ease-out) var(--delay, 0ms),
-    transform 0.6s var(--ease-out) var(--delay, 0ms),
-    translate 0.25s var(--ease-out),
-    box-shadow 0.25s,
-    border-color 0.2s;
-}
-
-.card:hover {
-  translate: 0 -3px;
-  box-shadow: 0 14px 32px -18px rgb(0 0 0 / 0.55);
-}
-
-[data-theme='light'] .card {
-  box-shadow: 0 1px 2px rgb(70 45 15 / 0.05);
-}
-
-[data-theme='light'] .card:hover {
-  box-shadow: 0 16px 34px -20px rgb(70 45 15 / 0.4);
-}
-
-/* Page-load entrance for the hero: elements rise in one after another. */
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 16px, 0);
-  }
-}
-
-@keyframes pop {
-  from {
-    opacity: 0;
-    transform: scale(0.94);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .card:hover {
-    translate: none;
-  }
-}
 
 /* ---- Backdrop ---------------------------------------------------------------
-   Four soft colour fields that slowly drift, stretch and turn behind the
-   page: peach, sky, lilac and honey on the light theme; sky, indigo, violet
-   and teal glows on the dark theme. Pre-softened radial gradients animated
-   with transform only (no blur filter), so it stays on the compositor. */
-:root,
-[data-theme='dark'] {
-  --blob-1: rgb(56 140 255 / 0.3);
-  --blob-2: rgb(139 92 246 / 0.28);
-  --blob-3: rgb(20 184 166 / 0.2);
-  --blob-4: rgb(99 102 241 / 0.26);
-}
-
-[data-theme='light'] {
-  --blob-1: rgb(255 170 120 / 0.55);
-  --blob-2: rgb(110 175 255 / 0.5);
-  --blob-3: rgb(185 155 255 / 0.42);
-  --blob-4: rgb(255 205 110 / 0.45);
-}
-
+   A faint engineering grid fading out from the top, plus three soft glows in
+   the brand colours that slowly drift. Radial gradients animated with
+   transform only (no blur filter), so it stays on the compositor. */
 .backdrop {
   position: fixed;
   inset: 0;
   z-index: 0;
-  display: block;
   overflow: hidden;
   pointer-events: none;
-}
-
-.backdrop span {
-  position: absolute;
-  width: 62vmax;
-  height: 62vmax;
-  border-radius: 50%;
-  will-change: transform;
-  animation: 28s ease-in-out infinite alternate both;
-}
-
-.backdrop span:nth-child(1) {
-  left: -18vmax;
-  top: -20vmax;
-  background: radial-gradient(circle, var(--blob-1), transparent 66%);
-  animation-name: drift-a;
-}
-
-.backdrop span:nth-child(2) {
-  right: -20vmax;
-  top: 4vh;
-  background: radial-gradient(circle, var(--blob-2), transparent 66%);
-  animation-name: drift-b;
-  animation-duration: 34s;
-}
-
-.backdrop span:nth-child(3) {
-  left: 18vw;
-  bottom: -30vmax;
-  background: radial-gradient(circle, var(--blob-3), transparent 66%);
-  animation-name: drift-c;
-  animation-duration: 40s;
-}
-
-.backdrop span:nth-child(4) {
-  right: 8vw;
-  bottom: -12vmax;
-  width: 44vmax;
-  height: 44vmax;
-  background: radial-gradient(circle, var(--blob-4), transparent 66%);
-  animation-name: drift-d;
-  animation-duration: 31s;
-}
-
-/* Each field wanders and changes shape (uneven scale + rotation reads as a
-   soft, flexible blob rather than a circle sliding around). */
-@keyframes drift-a {
-  0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1, 1); }
-  50% { transform: translate3d(22vw, 16vh, 0) rotate(40deg) scale(1.25, 0.85); }
-  100% { transform: translate3d(8vw, 34vh, 0) rotate(90deg) scale(0.9, 1.15); }
-}
-
-@keyframes drift-b {
-  0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1, 1); }
-  50% { transform: translate3d(-24vw, 22vh, 0) rotate(-35deg) scale(0.85, 1.25); }
-  100% { transform: translate3d(-10vw, -8vh, 0) rotate(-80deg) scale(1.2, 0.9); }
-}
-
-@keyframes drift-c {
-  0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1, 1); }
-  50% { transform: translate3d(26vw, -24vh, 0) rotate(50deg) scale(1.2, 0.9); }
-  100% { transform: translate3d(-12vw, -12vh, 0) rotate(110deg) scale(0.9, 1.2); }
-}
-
-@keyframes drift-d {
-  0% { transform: translate3d(0, 0, 0) scale(1, 1); }
-  50% { transform: translate3d(-30vw, -20vh, 0) scale(1.3, 0.8); }
-  100% { transform: translate3d(-6vw, -36vh, 0) scale(0.85, 1.2); }
-}
-
-/* Plain cream with no movement for visitors who prefer reduced motion. */
-@media (prefers-reduced-motion: reduce) {
-  .backdrop span {
-    animation: none;
-  }
-}
-
-/* Light rays: thin, crisp beams fanning down from above the page that sway
-   slowly and breathe. A conic gradient (hard-edged beams, no blur, so no
-   smoky look) faded out towards the bottom with a mask. */
-:root,
-[data-theme='dark'] {
-  --ray: rgb(140 200 255 / 0.075);
-}
-
-[data-theme='light'] {
-  --ray: rgb(255 190 120 / 0.2);
 }
 
 .backdrop::before {
   content: '';
   position: absolute;
-  left: 50%;
-  top: -30vh;
-  width: 220vmax;
-  height: 160vh;
-  margin-left: -110vmax;
-  transform-origin: 50% 0;
-  background: repeating-conic-gradient(from 160deg at 50% 0, var(--ray) 0deg 1.4deg, transparent 1.4deg 4.5deg, var(--ray) 4.5deg 5.2deg, transparent 5.2deg 9deg);
-  -webkit-mask-image: radial-gradient(ellipse 55% 85% at 50% 0, #000 20%, transparent 75%);
-  mask-image: radial-gradient(ellipse 55% 85% at 50% 0, #000 20%, transparent 75%);
-  animation: rays 22s ease-in-out infinite alternate;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 64px 64px;
+  background-position: center top;
+  -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 80%);
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 80%);
 }
 
-@keyframes rays {
-  0% { transform: rotate(-5deg); opacity: 0.75; }
-  50% { opacity: 1; }
-  100% { transform: rotate(5deg); opacity: 0.8; }
+.backdrop span {
+  position: absolute;
+  width: 56vmax;
+  height: 56vmax;
+  border-radius: 50%;
+  will-change: transform;
+  animation: 30s ease-in-out infinite alternate both;
+}
+
+.backdrop span:nth-child(1) {
+  left: -16vmax;
+  top: -26vmax;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent-fill) 30%, transparent), transparent 65%);
+  animation-name: drift-a;
+}
+
+.backdrop span:nth-child(2) {
+  right: -20vmax;
+  top: -8vmax;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent-2) 20%, transparent), transparent 65%);
+  animation-name: drift-b;
+  animation-duration: 36s;
+}
+
+.backdrop span:nth-child(3) {
+  left: 25vw;
+  bottom: -40vmax;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent-fill) 14%, transparent), transparent 65%);
+  animation-name: drift-c;
+  animation-duration: 42s;
+}
+
+[data-theme='light'] .backdrop span {
+  opacity: 0.7;
+}
+
+@keyframes drift-a {
+  50% { transform: translate3d(18vw, 10vh, 0) scale(1.2, 0.85); }
+  100% { transform: translate3d(6vw, 22vh, 0) scale(0.9, 1.1); }
+}
+
+@keyframes drift-b {
+  50% { transform: translate3d(-20vw, 16vh, 0) scale(0.85, 1.2); }
+  100% { transform: translate3d(-8vw, -4vh, 0) scale(1.15, 0.9); }
+}
+
+@keyframes drift-c {
+  50% { transform: translate3d(20vw, -18vh, 0) scale(1.2, 0.9); }
+  100% { transform: translate3d(-10vw, -8vh, 0) scale(0.9, 1.15); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .backdrop::before {
+  .backdrop span {
     animation: none;
   }
 }

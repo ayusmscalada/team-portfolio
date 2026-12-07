@@ -1,0 +1,142 @@
+.section {
+  padding-block: var(--section-pad);
+}
+
+.panel {
+  position: relative;
+  padding: clamp(32px, 5vw, 72px);
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) + 8px);
+  background:
+    radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--accent-fill) 14%, transparent), transparent 55%),
+    var(--card-bg);
+  overflow: hidden;
+}
+
+.mark {
+  position: absolute;
+  right: clamp(20px, 4vw, 56px);
+  top: clamp(-20px, -1vw, 0px);
+  font-family: var(--font-display);
+  font-size: clamp(10rem, 8rem + 8vw, 18rem);
+  font-weight: 700;
+  line-height: 1;
+  background: var(--grad-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  opacity: 0.25;
+  pointer-events: none;
+}
+
+.quote {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  min-height: 15rem;
+}
+
+.quote blockquote {
+  max-width: 30ch;
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 1.1rem + 2vw, 2.9rem);
+  font-weight: 600;
+  line-height: 1.18;
+  letter-spacing: -0.035em;
+}
+
+.quote figcaption {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: auto;
+}
+
+.quote figcaption strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.quote figcaption span span {
+  display: block;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  margin-top: clamp(32px, 5vw, 56px);
+  border-top: 1px solid var(--line);
+}
+
+.tab {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 18px 16px 4px 0;
+  text-align: left;
+  color: var(--text-dim);
+  transition: color 0.25s;
+}
+
+.tab:hover,
+.tab[aria-selected='true'] {
+  color: var(--text);
+}
+
+.tab strong {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.tab > span:last-child {
+  font-size: 13px;
+}
+
+/* Progress bar along the top edge of the active tab. */
+.progress {
+  position: absolute;
+  left: 0;
+  right: 16px;
+  top: -1px;
+  height: 2px;
+  background: var(--grad-fill);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.tab[aria-selected='true'] .progress {
+  transform: none;
+}
+
+.tab[data-running] .progress {
+  animation: fill var(--dur) linear both;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .quote {
+    animation: swap 0.6s var(--ease-out) both;
+  }
+}
+
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes swap {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+}

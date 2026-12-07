@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="dark" data-accent="signal" data-motion="full">
+<html lang="en" data-theme="dark" data-accent="violet" data-motion="full">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -9,7 +9,7 @@
     <meta property="og:type" content="website" />
     <meta property="og:title" content="%PROFILE_TITLE%" />
     <meta property="og:description" content="%PROFILE_DESCRIPTION%" />
-    <meta name="theme-color" content="#050a14" />
+    <meta name="theme-color" content="#07070b" />
     <link rel="icon" type="image/svg+xml" href="%PROFILE_FAVICON%" />
     <script>
       // Start loading site content from the backend right away, in parallel
@@ -27,7 +27,8 @@
       })()
     </script>
     <script>
-      // Apply saved theme/accent before first paint (no flash).
+      // Apply the saved theme before first paint (no flash). The brand accent
+      // comes from the content (set by ContentContext).
       ;(function () {
         try {
           var root = document.documentElement
@@ -35,8 +36,6 @@
           if (!theme) theme = 'dark'
           root.dataset.theme = theme
           root.dataset.motion = localStorage.getItem('motion') || 'full'
-          var accent = localStorage.getItem('accent')
-          if (accent) root.dataset.accent = accent
         } catch (e) {}
       })()
     </script>

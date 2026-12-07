@@ -1,10 +1,13 @@
 import { useEffect, useRef } from 'react'
+import { Avatar } from '@/components/Avatar/Avatar.jsx'
 import { Cover } from '@/components/Cover/Cover.jsx'
 import s from './ProjectSheet.module.css'
 
+const LINK_LABELS = { live: 'Visit live site', repo: 'View source' }
+
 /**
  * Case-study side sheet built on native <dialog> (focus trap, Esc, inert
- * background for free). ← / → step through the currently filtered records.
+ * background for free). ← / → step through the projects.
  */
 export function ProjectSheet({ project, list, recordNo, onNavigate, onClose }) {
   const ref = useRef(null)
@@ -33,6 +36,14 @@ export function ProjectSheet({ project, list, recordNo, onNavigate, onClose }) {
 
   const p = project
   const links = p ? Object.entries(p.links ?? {}).filter(([, url]) => url) : []
+  const crew = p?.crew ?? []
+  const facts = p
+    ? [
+        ['Client', p.client],
+        ['Year', p.year],
+        ['Our role', p.role],
+      ].filter(([, v]) => v)
+    : []
 
   return (
     <dialog
@@ -66,44 +77,30 @@ export function ProjectSheet({ project, list, recordNo, onNavigate, onClose }) {
           </header>
 
           <div ref={scrollRef} className={s.scroll}>
-            <Cover
-              seed={p.id}
-              image={p.image}
-              alt={`${p.title} cover`}
-              index={recordNo(p)}
-              caption={p.kicker}
-              className={s.cover}
-            />
+            <Cover seed={p.id} image={p.image} alt={`${p.title} cover`} index={recordNo(p)} caption={p.kicker} className={s.cover} />
 
-            <p className={s.label}>
-              Record #{recordNo(p)} · {p.year}
-            </p>
+            {p.kicker && <p className={s.label}>{p.kicker}</p>}
             <h2 id="sheet-title" className={s.title}>
               {p.title}
             </h2>
-            <p className={s.kicker}>{p.kicker}</p>
 
-            <dl className={s.facts}>
-              <div>
-                <dt>Role</dt>
-                <dd>{p.role}</dd>
-              </div>
-              <div>
-                <dt>Year</dt>
-                <dd>{p.year}</dd>
-              </div>
-              <div>
-                <dt>Stack</dt>
-                <dd>{p.stack.join(', ')}</dd>
-              </div>
-            </dl>
+            {facts.length > 0 && (
+              <dl className={s.facts}>
+                {facts.map(([k, v]) => (
+                  <div key={k}>
+                    <dt>{k}</dt>
+                    <dd>{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
 
             <p className={s.summary}>{p.summary}</p>
 
             {p.metrics?.length > 0 && (
               <dl className={s.metrics}>
-                {p.metrics.map((m) => (
-                  <div key={m.label} className={s.metric}>
+                {p.metrics.map((m, i) => (
+                  <div key={`${m.label}-${i}`} className={s.metric}>
                     <dt>{m.label}</dt>
                     <dd>{m.value}</dd>
                   </div>
@@ -121,17 +118,39 @@ export function ProjectSheet({ project, list, recordNo, onNavigate, onClose }) {
               </section>
             ))}
 
+            {crew.length > 0 && (
+              <section className={s.block}>
+                <h3>
+                  <span className={s.blockIdx}>↳</span>
+                  Built by
+                </h3>
+                <ul className={s.crew}>
+                  {crew.map((m) => (
+                    <li key={m.id}>
+                      <Avatar name={m.name} photo={m.photo} size={40} />
+                      <span>
+                        <strong>{m.name}</strong>
+                        <span>{m.role}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            {p.stack?.length > 0 && (
+              <ul className={`chips ${s.stack}`} aria-label="Stack">
+                {p.stack.map((t) => (
+                  <li key={t}>{t}</li>
+                ))}
+              </ul>
+            )}
+
             {links.length > 0 && (
               <div className={s.links}>
                 {links.map(([kind, url], i) => (
-                  <a
-                    key={kind}
-                    href={url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={i === 0 ? s.primary : s.secondary}
-                  >
-                    {kind === 'live' ? 'Visit live' : kind === 'repo' ? 'View source' : kind} <span aria-hidden="true">↗</span>
+                  <a key={kind} href={url} target="_blank" rel="noopener noreferrer" className={`btn ${i === 0 ? 'btn-primary' : 'btn-ghost'}`}>
+                    {LINK_LABELS[kind] ?? kind} <span aria-hidden="true">↗</span>
                   </a>
                 ))}
               </div>

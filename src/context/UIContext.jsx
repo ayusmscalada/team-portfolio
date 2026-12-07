@@ -5,8 +5,7 @@ import { isReducedMotion, setMotion } from '@/lib/motion.js'
 
 const UIContext = createContext(null)
 
-export const ACCENTS = ['signal', 'acid', 'ion', 'plasma']
-const THEME_COLORS = { dark: '#050a14', light: '#edf5fb' }
+const THEME_COLORS = { dark: '#07070b', light: '#f8f8fb' }
 
 const root = () => document.documentElement
 const store = (key, value) => {
@@ -19,12 +18,11 @@ const store = (key, value) => {
 
 export function UIProvider({ children }) {
   const [theme, setTheme] = useState(() => root().dataset.theme || 'dark')
-  const [accent, setAccent] = useState(() => root().dataset.accent || ACCENTS[0])
   const [motion, setMotionState] = useState(() => (isReducedMotion() ? 'reduced' : 'full'))
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [toast, setToast] = useState(null)
   const toastTimer = useRef(0)
-  const { profile } = useContent()
+  const { team } = useContent()
 
   /* ---- toast ---------------------------------------------------------- */
   const notify = useCallback((message) => {
@@ -71,24 +69,15 @@ export function UIProvider({ children }) {
     notify(next === 'full' ? 'Motion on' : 'Motion paused')
   }, [motion, notify])
 
-  /* ---- accent --------------------------------------------------------- */
-  const cycleAccent = useCallback(() => {
-    const next = ACCENTS[(ACCENTS.indexOf(accent) + 1) % ACCENTS.length]
-    root().dataset.accent = next
-    store('accent', next)
-    setAccent(next)
-    notify(`Accent → ${next}`)
-  }, [accent, notify])
-
   /* ---- clipboard ------------------------------------------------------ */
   const copyEmail = useCallback(async () => {
     try {
-      await navigator.clipboard.writeText(profile.email)
+      await navigator.clipboard.writeText(team.email)
       notify('Email copied to clipboard')
     } catch {
-      window.location.href = `mailto:${profile.email}`
+      window.location.href = `mailto:${team.email}`
     }
-  }, [notify, profile.email])
+  }, [notify, team.email])
 
   /* ---- palette + global hotkeys (⌘K / Ctrl+K, and "/") ---------------- */
   const openPalette = useCallback(() => setPaletteOpen(true), [])
@@ -115,8 +104,6 @@ export function UIProvider({ children }) {
     () => ({
       theme,
       toggleTheme,
-      accent,
-      cycleAccent,
       motion,
       toggleMotion,
       paletteOpen,
@@ -126,7 +113,7 @@ export function UIProvider({ children }) {
       notify,
       copyEmail,
     }),
-    [theme, toggleTheme, accent, cycleAccent, motion, toggleMotion, paletteOpen, openPalette, closePalette, toast, notify, copyEmail],
+    [theme, toggleTheme, motion, toggleMotion, paletteOpen, openPalette, closePalette, toast, notify, copyEmail],
   )
 
   return <UIContext.Provider value={value}>{children}</UIContext.Provider>

@@ -1,36 +1,37 @@
 /* ==========================================================================
    DESIGN TOKENS
-   One file to re-skin the whole site. Themes switch via [data-theme] and
-   accents via [data-accent] on <html> (try the ⌘K menu → "Cycle accent").
+   One file to re-skin the whole site. Themes switch via [data-theme] on
+   <html>; the brand accent via [data-accent] (chosen in the admin under
+   Team → Brand colour).
    ========================================================================== */
 
 :root {
   /* ---- Typefaces --------------------------------------------------------
-     Display/body: Bricolage Grotesque (variable: weight + optical size)
-     Accent:       Instrument Serif italic, used for *emphasis* in copy
-     Technical:    JetBrains Mono, for labels, code, metadata          */
-  --font-sans: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
-  --font-serif: 'Instrument Serif', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+     Display: Bricolage Grotesque (headings, numbers, wordmark)
+     Body:    Inter
+     Mono:    JetBrains Mono (labels, metadata)                          */
+  --font-display: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter Variable', Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-display);
   --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'Cascadia Code', Menlo, monospace;
 
   /* ---- Fluid type scale: linear from 360px → 1440px viewport ----------- */
-  --text-xs: clamp(0.6875rem, 0.6667rem + 0.0926vw, 0.75rem);  /* 11 → 12  */
-  --text-sm: clamp(0.8125rem, 0.7917rem + 0.0926vw, 0.875rem); /* 13 → 14  */
-  --text-base: clamp(1rem, 0.9583rem + 0.1852vw, 1.125rem);    /* 16 → 18  */
-  --text-lg: clamp(1.125rem, 1.0417rem + 0.3704vw, 1.375rem);  /* 18 → 22  */
-  --text-xl: clamp(1.375rem, 1.2083rem + 0.7407vw, 1.875rem);  /* 22 → 30  */
-  --text-2xl: clamp(1.75rem, 1.4167rem + 1.4815vw, 2.75rem);   /* 28 → 44  */
-  --text-3xl: clamp(2.25rem, 1.6667rem + 2.5926vw, 4rem);      /* 36 → 64  */
-  --text-4xl: clamp(2.75rem, 1.6667rem + 4.8148vw, 6rem);      /* 44 → 96  */
-  --text-display: clamp(3rem, 1.6rem + 6.2vw, 7.25rem);       /* 48 → 115  section titles */
-  --text-hero: clamp(5.25rem, 1.5833rem + 16.2963vw, 16.25rem); /* 84 → 260 */
+  --text-xs: clamp(0.6875rem, 0.6667rem + 0.0926vw, 0.75rem);
+  --text-sm: clamp(0.8125rem, 0.7917rem + 0.0926vw, 0.875rem);
+  --text-base: clamp(1rem, 0.9583rem + 0.1852vw, 1.0625rem);
+  --text-lg: clamp(1.0625rem, 1rem + 0.3vw, 1.3125rem);
+  --text-xl: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);
+  --text-2xl: clamp(1.625rem, 1.3rem + 1.4vw, 2.5rem);
+  --text-3xl: clamp(2.1rem, 1.5rem + 2.6vw, 3.75rem);
+  --text-4xl: clamp(2.6rem, 1.6rem + 4.4vw, 5.5rem);
+  --text-display: clamp(2.1rem, 1.5rem + 2.6vw, 3.6rem);
 
-  --leading-tight: 0.92;
+  --leading-tight: 1.04;
   --leading-snug: 1.15;
-  --leading-body: 1.6;
+  --leading-body: 1.65;
   --tracking-display: -0.035em;
-  --tracking-mono: 0.02em;
-  --tracking-caps: 0.12em;
+  --tracking-mono: 0.04em;
+  --tracking-caps: 0.14em;
 
   /* ---- Space ------------------------------------------------------------ */
   --space-3xs: 0.25rem;
@@ -42,14 +43,15 @@
   --space-xl: 3rem;
   --space-2xl: 4.5rem;
   --space-3xl: 7rem;
-  --section-pad: clamp(5rem, 3rem + 6vw, 9rem);
+  --section-pad: clamp(4.5rem, 3rem + 6vw, 8.5rem);
 
   /* ---- Layout ----------------------------------------------------------- */
-  --maxw: 1440px;
-  --gutter: clamp(1.25rem, 0.75rem + 2.4vw, 3rem);
-  --hud-h: 3.5rem;
-  --rail-w: 0px; /* becomes 76px on desktop, see bottom of file */
-  --radius: 0px; /* the system is deliberately sharp; raise this for a softer look */
+  --maxw: 1280px;
+  --gutter: clamp(1.25rem, 0.6rem + 3vw, 3rem);
+  --hud-h: 72px;
+  --rail-w: 0px;
+  --radius: 18px;
+  --radius-sm: 10px;
 
   /* ---- Motion ----------------------------------------------------------- */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -59,132 +61,65 @@
   --dur-slow: 800ms;
 }
 
-/* ---- Accents (fill colours; text-safe variants derived per theme) ------- */
+/* ---- Brand accents ---------------------------------------------------------
+   --accent-fill   solid brand colour (buttons, bars, dots)
+   --accent-2      gradient partner
+   --on-accent     text placed on the accent fill
+   Text-safe variants (--accent, --accent-2-text) are derived per theme.   */
 :root,
-[data-accent='signal'] { --accent-fill: #ff5b24; }
-[data-accent='acid']   { --accent-fill: #c8f23a; }
-[data-accent='ion']    { --accent-fill: #5b8cff; }
-[data-accent='plasma'] { --accent-fill: #ff4fa3; }
+[data-accent='violet'] { --accent-fill: #7c5cff; --accent-2: #22d3ee; --on-accent: #ffffff; }
+[data-accent='blue']    { --accent-fill: #3b82f6; --accent-2: #a855f7; --on-accent: #ffffff; }
+[data-accent='emerald'] { --accent-fill: #10b981; --accent-2: #22d3ee; --on-accent: #03140e; }
+[data-accent='coral']   { --accent-fill: #ff6b4a; --accent-2: #ffb547; --on-accent: #1d0a04; }
+[data-accent='lime']    { --accent-fill: #a3e635; --accent-2: #22d3ee; --on-accent: #0b1300; }
+[data-accent='rose']    { --accent-fill: #f43f73; --accent-2: #a855f7; --on-accent: #ffffff; }
 
 /* ---- Themes ------------------------------------------------------------- */
 :root,
 [data-theme='dark'] {
   color-scheme: dark;
-  --bg: #0d0d0c;
-  --bg-elev: #141413;
-  --surface: #1b1b19;
-  --surface-2: #232320;
-  --text: #ede9e0;
-  --text-muted: #a19d93;
-  --text-dim: #6b6862;
-  --line: rgb(237 233 224 / 0.11);
-  --line-strong: rgb(237 233 224 / 0.24);
-  --accent: var(--accent-fill);                 /* accent used as text */
-  --on-accent: #0d0d0c;                         /* text placed on accent fill */
-  --grain-opacity: 0.07;
-  --shadow: 0 30px 80px -20px rgb(0 0 0 / 0.7);
+  --bg: #07070b;
+  --bg-elev: #0e0e15;
+  --surface: #16161f;
+  --surface-2: #1e1e2a;
+  --text: #f4f4f8;
+  --text-muted: #a5a5ba;
+  --text-dim: #80809a;
+  --line: rgb(255 255 255 / 0.08);
+  --line-strong: rgb(255 255 255 / 0.17);
+  --accent: color-mix(in oklab, var(--accent-fill) 72%, #fff);
+  --accent-2-text: color-mix(in oklab, var(--accent-2) 80%, #fff);
+  --card-bg: linear-gradient(180deg, rgb(255 255 255 / 0.04), rgb(255 255 255 / 0.012));
+  --glow: color-mix(in srgb, var(--accent-fill) 32%, transparent);
+  --grid-line: rgb(255 255 255 / 0.045);
+  --shadow: 0 30px 80px -24px rgb(0 0 0 / 0.75);
+  --ok: #4ade80;
+  --violet: var(--accent-2);
 }
 
 [data-theme='light'] {
   color-scheme: light;
-  --bg: #eeeae1;
-  --bg-elev: #e7e2d7;
-  --surface: #e0dacd;
-  --surface-2: #d6cfbf;
-  --text: #141412;
-  --text-muted: #57544d;
-  --text-dim: #8b877d;
-  --line: rgb(20 20 18 / 0.13);
-  --line-strong: rgb(20 20 18 / 0.28);
-  --accent: color-mix(in oklab, var(--accent-fill) 64%, #000); /* darkened for text contrast */
-  --on-accent: #0d0d0c;
-  --grain-opacity: 0.05;
-  --shadow: 0 30px 80px -24px rgb(40 30 10 / 0.35);
+  --bg: #f8f8fb;
+  --bg-elev: #ffffff;
+  --surface: #eeeef4;
+  --surface-2: #e4e4ed;
+  --text: #0c0c14;
+  --text-muted: #4a4a5e;
+  --text-dim: #66667c;
+  --line: rgb(12 12 20 / 0.09);
+  --line-strong: rgb(12 12 20 / 0.18);
+  --accent: color-mix(in oklab, var(--accent-fill) 70%, #000);
+  --accent-2-text: color-mix(in oklab, var(--accent-2) 62%, #000);
+  --card-bg: #ffffff;
+  --glow: color-mix(in srgb, var(--accent-fill) 22%, transparent);
+  --grid-line: rgb(12 12 20 / 0.05);
+  --shadow: 0 24px 50px -26px rgb(20 20 50 / 0.35);
+  --ok: #15803d;
+  --violet: var(--accent-2);
 }
 
-@media (min-width: 1024px) {
-  :root {
-    --rail-w: 76px;
-  }
-}
-/* Orbital portfolio: shared palette and proportions. */
+/* Gradient used for *emphasis* in headings and key numbers. */
 :root {
-  --font-sans: 'Inter Variable', Inter, ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-sans);
-  --maxw: 1260px;
-  --gutter: clamp(1.25rem, 4vw, 3rem);
-  --hud-h: 76px;
-  --rail-w: 0px;
-  --radius: 12px;
-  --section-pad: clamp(4.5rem, 7vw, 7rem);
-  --text-display: clamp(2.3rem, 4.2vw, 3.6rem);
-  --leading-tight: 1.08;
-}
-:root, [data-accent='signal'] { --accent-fill: #7dd3fc; }
-:root, [data-theme='dark'] {
-  --bg: #050a14;
-  --bg-elev: #08121e;
-  --surface: #102131;
-  --surface-2: #172d40;
-  --text: #f2f6fc;
-  --text-muted: #a3b4c6;
-  --text-dim: #8499af;
-  --line: rgb(125 211 252 / .13);
-  --line-strong: rgb(125 211 252 / .34);
-  --on-accent: #03121e;
-  --grain-opacity: 0;
-}
-[data-theme='light'] {
-  --bg: #edf5fb;
-  --bg-elev: #f8fbfe;
-  --surface: #daeaf5;
-  --surface-2: #cbdfef;
-  --text: #102437;
-  --text-muted: #435c70;
-  --text-dim: #506d84;
-  --line: rgb(16 73 110 / .14);
-  --line-strong: rgb(16 73 110 / .32);
-  --grain-opacity: 0;
-}
-:root { --maxw: 1360px; }
-:root { --maxw:1428px; --gutter:clamp(1.25rem,5.2vw,4.8rem); }
-:root { --maxw:1488px; }
-
-/* ---- Redesign tokens: glass, live status, gradients ------------------- */
-:root,
-[data-theme='dark'] {
-  --violet: #a78bfa;
-  --ok: #4ade80;
-  --glass: rgb(7 13 23 / 0.72);
-  --line-glass: rgb(255 255 255 / 0.09);
-  --grid-line: rgb(125 211 252 / 0.055);
-  --grad-text: linear-gradient(100deg, #e0f2fe, #7dd3fc 35%, #a78bfa 70%, #7dd3fc);
-}
-
-[data-theme='light'] {
-  --violet: #6d28d9;
-  --ok: #15803d;
-  --glass: rgb(248 251 254 / 0.8);
-  --line-glass: rgb(16 73 110 / 0.14);
-  --grid-line: rgb(16 73 110 / 0.06);
-  --grad-text: linear-gradient(100deg, #0c4a6e, #0369a1 35%, #6d28d9 70%, #0369a1);
-}
-
-/* ---- Light theme: warm paper, dark ink, a deep blue accent --------------
-   Cream background with white cards; text and accent pass WCAG AA. */
-[data-theme='light'] {
-  --bg: #f7f3ec;
-  --bg-elev: #fffdf9;
-  --surface: #efe8dc;
-  --surface-2: #e5dccc;
-  --text: #221c15;
-  --text-muted: #574c40;
-  --text-dim: #73685b;
-  --line: rgb(70 50 25 / 0.13);
-  --line-strong: rgb(70 50 25 / 0.27);
-  --accent-fill: #1d5ed8;
-  --accent: #1a52bd;
-  --on-accent: #ffffff;
-  --ok: #15803d;
-  --shadow: 0 18px 40px -22px rgb(70 45 15 / 0.35);
+  --grad-text: linear-gradient(100deg, var(--accent) 10%, var(--accent-2-text) 90%);
+  --grad-fill: linear-gradient(120deg, var(--accent-fill), var(--accent-2));
 }

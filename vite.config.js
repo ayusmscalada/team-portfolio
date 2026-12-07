@@ -5,25 +5,29 @@ import react from '@vitejs/plugin-react'
 const readContent = () => JSON.parse(readFileSync(new URL('./src/data/content.json', import.meta.url), 'utf8'))
 
 /**
- * Keeps <title>, meta tags and the favicon monogram in index.html in sync with
- * src/data/content.json, so your name and role live in exactly one place.
+ * Fills <title>, meta tags and the favicon letters in index.html from the
+ * starter content (src/data/content.json). At runtime the page title follows
+ * the team name saved in the admin.
  */
 function profileMeta() {
-  const { profile } = readContent()
-  const name = `${profile.firstName} ${profile.lastName}`
-  const monogram = (profile.monogram || `${profile.firstName[0]}${profile.lastName[0]}`).slice(0, 2).toUpperCase()
+  const { team } = readContent()
+  const name = team.name || 'Our team'
+  const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('')
+  const monogram = (team.monogram || initials || '·').slice(0, 3).toUpperCase()
   const favicon = readFileSync(new URL('./public/favicon.svg', import.meta.url), 'utf8')
     .replace(/>Y<\/text>/, `>${monogram.replace(/[<&>]/g, '')}</text>`)
-    .replace(/font-size="22"/, `font-size="${monogram.length > 1 ? 16 : 22}"`)
+    .replace(/font-size="22"/, `font-size="${monogram.length > 2 ? 18 : monogram.length > 1 ? 24 : 32}"`)
+  const strip = (t = '') => t.replace(/\*/g, '')
   const values = {
-    title: `${name} - ${profile.role}`,
-    description: `${name} is a ${profile.role.toLowerCase()} based in ${profile.location}. ${profile.tagline.replace(/\*/g, '')}`,
+    title: team.eyebrow ? `${name} - ${team.eyebrow}` : name,
+    description: strip(team.tagline) || strip(team.headline),
     name,
     favicon: `data:image/svg+xml,${encodeURIComponent(favicon.trim())}`,
   }
   return {
     name: 'profile-meta',
-    transformIndexHtml: (html) => html.replace(/%PROFILE_(\w+)%/g, (_, key) => values[key.toLowerCase()] ?? ''),
+    transformIndexHtml: (html) =>
+      html.replace(/%PROFILE_(\w+)%/g, (_, key) => (values[key.toLowerCase()] ?? '').replace(/[&<>"]/g, (ch) => `&#${ch.charCodeAt(0)};`)),
   }
 }
 

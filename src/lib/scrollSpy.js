@@ -27,9 +27,11 @@ function measure() {
   // Scroll offset at which each section becomes active: when its top crosses
   // 40% of the viewport. Clamped to the scrollable range so short final
   // sections still activate at the very bottom of the page.
+  // Sections that are not on the page (nothing to show) never become active.
   const anchors = ids.map((id, i) => {
+    if (i === 0) return 0
     const el = document.getElementById(id)
-    if (!el || i === 0) return 0
+    if (!el) return Infinity
     const top = el.getBoundingClientRect().top + y
     return Math.min(max, Math.max(0, top - vh * 0.4))
   })

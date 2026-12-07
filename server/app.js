@@ -1,12 +1,13 @@
 /**
- * Portfolio backend: one request handler (Web Request → Response) used by the
+ * Team portfolio backend: one request handler (Web Request → Response) used by the
  * Vercel function in api/index.js and, in development, by the Vite dev server
  * (vite.config.js), so `npm run dev` still runs everything on one port.
  *
  * Everything is stored in Vercel Blob:
  *   content.json        the site content edited in the admin page
- *   projects/<file>     project images
- *   resumes/<file>      resumes
+ *   projects/<file>     images (project covers, member photos, logo)
+ *   docs/<file>         team deck / documents (resumes/ from the older
+ *                       single-person version is still served)
  * Files are served through this backend at /api/files/<path>, so it works with
  * public and private Blob stores alike and images stay on the site's domain.
  *
@@ -21,7 +22,7 @@
  *
  * Routes:
  *   GET    /api/content                public site content
- *   GET    /api/files/<folder>/<name>  a stored image or resume
+ *   GET    /api/files/<folder>/<name>  a stored image or document
  *   GET    /api/health                 is the backend configured?
  *   POST   /api/auth/login             { password } → session
  *   POST   /api/auth/refresh           { refresh } → session
@@ -29,7 +30,7 @@
  *   GET    /api/auth/me                session check
  *   GET    /api/admin/content          stored content for the editor (or null)
  *   PUT    /api/admin/content          { content } → save
- *   GET    /api/admin/files?folder=    list projects/ or resumes/
+ *   GET    /api/admin/files?folder=    list projects/ or docs/
  *   POST   /api/admin/files?folder=&name=&ext=   raw body → upload (≤ 4 MB)
  *   DELETE /api/admin/files            { paths: [...] } → delete
  */
@@ -37,7 +38,7 @@ import { createHash, createHmac, timingSafeEqual } from 'node:crypto'
 import { del, get, list, put } from '@vercel/blob'
 
 const CONTENT = 'content.json'
-const FOLDERS = new Set(['projects', 'resumes'])
+const FOLDERS = new Set(['projects', 'docs', 'resumes'])
 const MAX_UPLOAD = 4_000_000 // Vercel functions accept request bodies up to 4.5 MB
 const FILE_TYPES = {
   webp: 'image/webp',
@@ -48,8 +49,12 @@ const FILE_TYPES = {
   pdf: 'application/pdf',
   doc: 'application/msword',
   docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  ppt: 'application/vnd.ms-powerpoint',
+  pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  key: 'application/vnd.apple.keynote',
 }
-const FOLDER_EXTS = { projects: ['webp', 'png', 'jpg', 'jpeg', 'gif'], resumes: ['pdf', 'doc', 'docx'] }
+const DOC_EXTS = ['pdf', 'doc', 'docx', 'ppt', 'pptx', 'key']
+const FOLDER_EXTS = { projects: ['webp', 'png', 'jpg', 'jpeg', 'gif'], docs: DOC_EXTS, resumes: DOC_EXTS }
 const ACCESS_HOURS = 12
 const REFRESH_DAYS = 14
 
@@ -159,8 +164,8 @@ async function uploadFile(request, params) {
       .replace(/^[-.]+|[-.]+$/g, '')
       .slice(0, 60) || 'file'
   const stamp = Date.now().toString(36)
-  // Images: "<name>-<stamp>.webp"; resumes: "<stamp>__<name>.pdf" (readable name kept).
-  const stored = folder === 'resumes' ? `${stamp}__${base}.${ext}` : `${base.toLowerCase()}-${stamp}.${ext}`
+  // Images: "<name>-<stamp>.webp"; documents: "<stamp>__<name>.pdf" (readable name kept).
+  const stored = folder !== 'projects' ? `${stamp}__${base}.${ext}` : `${base.toLowerCase()}-${stamp}.${ext}`
   const path = `${folder}/${stored}`
   await blob((a) => put(path, body, { access: a, contentType: FILE_TYPES[ext], addRandomSuffix: false }))
   return { path, name: displayName(stored), size: body.byteLength, type: FILE_TYPES[ext], created: new Date().toISOString(), url: fileUrl(path) }
@@ -170,17 +175,17 @@ async function serveFile(path) {
   if (!safePath(path)) throw new HttpError(404, 'Not found')
   const res = await blob((a) => get(path, { access: a }))
   if (!res || res.statusCode !== 200) throw new HttpError(404, 'Not found')
-  const resume = path.startsWith('resumes/')
+  const doc = !path.startsWith('projects/')
   const name = displayName(path.split('/')[1])
   // Image names never change (a new upload gets a new name), so they cache for
-  // a year; resumes are short-lived so a deleted one disappears quickly.
-  const cache = resume ? 'public, max-age=60' : 'public, max-age=31536000, immutable'
+  // a year; documents (team deck) are short-lived so a deleted one disappears quickly.
+  const cache = doc ? 'public, max-age=60' : 'public, max-age=31536000, immutable'
   return new Response(res.stream, {
     headers: {
       'content-type': res.blob.contentType || 'application/octet-stream',
       'cache-control': cache,
-      'cdn-cache-control': resume ? 'public, s-maxage=60' : 'public, s-maxage=31536000, immutable',
-      ...(resume ? { 'content-disposition': `inline; filename="${name.replace(/[^\w.-]/g, '_')}"` } : {}),
+      'cdn-cache-control': doc ? 'public, s-maxage=60' : 'public, s-maxage=31536000, immutable',
+      ...(doc ? { 'content-disposition': `inline; filename="${name.replace(/[^\w.-]/g, '_')}"` } : {}),
       'x-content-type-options': 'nosniff',
     },
   })
@@ -291,7 +296,7 @@ async function route(request, path, params) {
     case 'PUT admin/content': {
       requireAdmin(request)
       const { content } = await readJson(request)
-      if (!content?.profile || !Array.isArray(content.projects)) throw new HttpError(400, 'This is not portfolio content.')
+      if (!content?.team || !Array.isArray(content.projects)) throw new HttpError(400, 'This is not team portfolio content.')
       await blob((a) =>
         put(CONTENT, JSON.stringify(content), {
           access: a,

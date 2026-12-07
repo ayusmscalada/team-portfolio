@@ -100,12 +100,12 @@ function upload(folder, name, ext, blob) {
   return call(`admin/files?${q}`, { method: 'POST', body: blob, headers: { 'content-type': blob.type || 'application/octet-stream' } })
 }
 
-/** Files in projects/ or resumes/, newest first: [{ path, name, size, type, created, url }]. */
+/** Files in projects/ or docs/, newest first: [{ path, name, size, type, created, url }]. */
 export async function listFiles(folder) {
   return (await call(`admin/files?folder=${folder}`)).files
 }
 
-/** Deletes files from storage (paths like "resumes/abc__cv.pdf"). */
+/** Deletes files from storage (paths like "docs/abc__deck.pdf"). */
 export async function deleteFiles(paths) {
   if (!paths.length) return
   await call('admin/files', { method: 'DELETE', body: { paths } })
@@ -124,7 +124,7 @@ async function prepare(file) {
   return blob ? { blob, ext: 'webp' } : { blob: file, ext: file.type === 'image/png' ? 'png' : 'jpg' }
 }
 
-/** Uploads a project image and returns its public URL. */
+/** Uploads an image (project cover, member photo, logo) and returns its URL. */
 export async function uploadImage(file) {
   if (!/^image\/(png|jpeg|webp|gif)$/.test(file.type)) throw new Error('Use a PNG, JPEG, WebP or GIF image')
   const { blob, ext } = await prepare(file)
@@ -134,20 +134,22 @@ export async function uploadImage(file) {
   return url
 }
 
-const RESUME_EXT = {
+const DOC_EXT = {
   'application/pdf': 'pdf',
   'application/msword': 'doc',
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'docx',
+  'application/vnd.ms-powerpoint': 'ppt',
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation': 'pptx',
 }
 
-/** Uploads a resume (PDF or Word, ≤4 MB) and returns its file entry. */
-export async function uploadResume(file) {
-  const ext = RESUME_EXT[file.type] ?? /\.(pdf|docx?)$/i.exec(file.name)?.[1].toLowerCase()
-  if (!ext) throw new Error('Use a PDF or Word (.doc, .docx) file')
-  return upload('resumes', file.name, ext, file)
+/** Uploads a team deck or document (PDF, PowerPoint, Keynote or Word, ≤4 MB) and returns its file entry. */
+export async function uploadDoc(file) {
+  const ext = DOC_EXT[file.type] ?? /\.(pdf|docx?|pptx?|key)$/i.exec(file.name)?.[1].toLowerCase()
+  if (!ext) throw new Error('Use a PDF, PowerPoint, Keynote or Word file')
+  return upload('docs', file.name, ext, file)
 }
 
-/* ---- unused project images ------------------------------------------------- */
+/* ---- unused images ------------------------------------------------- */
 
 // Storage path ("projects/…") of a public URL in our bucket, else null.
 const pathOf = (url) => {
@@ -155,7 +157,7 @@ const pathOf = (url) => {
   return m ? decodeURIComponent(m[1]) : null
 }
 
-/* Project images uploaded in this tab: if they end up unused they are deleted on save. */
+/* Images uploaded in this tab: if they end up unused they are deleted on save. */
 const uploadedImages = new Set()
 
 /** Every projects/ image path referenced anywhere in the content. */
@@ -170,7 +172,7 @@ function imagePaths(content, out = new Set()) {
 }
 
 /**
- * After a save: deletes project images that were in the previous content (or
+ * After a save: deletes images that were in the previous content (or
  * uploaded in this tab) but are no longer used. Returns how many were deleted.
  */
 export async function cleanupImages(previous, next) {

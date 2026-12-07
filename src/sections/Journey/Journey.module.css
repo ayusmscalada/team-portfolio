@@ -1,0 +1,131 @@
+.section {
+  padding-block: var(--section-pad);
+}
+
+.arrows {
+  display: flex;
+  gap: 8px;
+}
+
+.arrows button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font-size: 18px;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    opacity 0.2s;
+}
+
+.arrows button:hover:not(:disabled) {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.arrows button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* Full-bleed scroller whose first item lines up with the page content. */
+.viewport {
+  -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent);
+  mask-image: linear-gradient(90deg, #000 85%, transparent);
+}
+
+.track {
+  --inset: max(var(--gutter), calc((100vw - var(--maxw)) / 2 + var(--gutter)));
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--inset);
+  padding: 8px var(--inset) 24px;
+  scrollbar-width: none;
+}
+
+.track::-webkit-scrollbar {
+  display: none;
+}
+
+.track:focus-visible {
+  outline-offset: -2px;
+}
+
+.item {
+  position: relative;
+  flex: 0 0 clamp(260px, 28vw, 340px);
+  padding-right: 40px;
+  scroll-snap-align: start;
+}
+
+/* The line runs through every node and on to the next item. */
+.item::before {
+  content: '';
+  position: absolute;
+  left: 8px;
+  right: 0;
+  top: calc(var(--date-h) + 22px + 7px);
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent-fill), color-mix(in srgb, var(--accent-2) 70%, transparent));
+  opacity: 0.55;
+}
+
+.item[data-last]::before {
+  background: linear-gradient(90deg, var(--accent-fill), transparent);
+}
+
+.item {
+  --date-h: clamp(2.4rem, 1.8rem + 2vw, 3.4rem);
+}
+
+.date {
+  display: block;
+  height: var(--date-h);
+  font-family: var(--font-display);
+  font-size: var(--date-h);
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  white-space: nowrap;
+  background: var(--grad-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.node {
+  position: relative;
+  display: block;
+  width: 16px;
+  height: 16px;
+  margin-block: 22px 24px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 2px solid var(--accent-fill);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent-fill) 14%, transparent);
+  transition:
+    background-color 0.25s,
+    box-shadow 0.25s;
+}
+
+.item:hover .node {
+  background: var(--accent-fill);
+  box-shadow: 0 0 0 9px color-mix(in srgb, var(--accent-fill) 18%, transparent);
+}
+
+.item h3 {
+  font-size: var(--text-lg);
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.item p {
+  margin-top: 8px;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--text-muted);
+}

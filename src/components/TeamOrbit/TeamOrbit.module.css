@@ -1,0 +1,136 @@
+/* Sizes are in container units (cqw), so the whole constellation scales with
+   its box. --r is a ring's radius as a % of the box width. */
+.orbit {
+  container-type: inline-size;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+.glow {
+  position: absolute;
+  inset: 18%;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--glow), transparent 70%);
+}
+
+.ring {
+  position: absolute;
+  inset: calc((50 - var(--r)) * 1cqw);
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+}
+
+.ring[data-reverse] {
+  border-style: dashed;
+  border-color: var(--line-strong);
+}
+
+/* A point on the ring at angle --a; children are centred on it. */
+.slot,
+.dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  transform: rotate(var(--a)) translateX(calc(var(--r) * 1cqw)) rotate(calc(-1 * var(--a)));
+}
+
+.dot::before {
+  content: '';
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 12px 2px var(--glow);
+}
+
+.upright {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  translate: -50% -50%;
+}
+
+.avatar {
+  border: 2px solid var(--bg);
+  box-shadow:
+    0 0 0 1px var(--line-strong),
+    0 12px 30px -10px rgb(0 0 0 / 0.6);
+  transition: scale 0.25s var(--ease-out);
+}
+
+.avatar:hover {
+  scale: 1.12;
+}
+
+.center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.center > :last-child {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    0 0 0 1cqw color-mix(in srgb, var(--accent-fill) 14%, transparent),
+    0 20px 60px -10px var(--glow);
+}
+
+.pulse {
+  position: absolute;
+  width: 20cqw;
+  height: 20cqw;
+  border-radius: 28%;
+  border: 1px solid var(--accent);
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ring {
+    animation: spin var(--dur) linear infinite;
+  }
+
+  .ring[data-reverse] {
+    animation-direction: reverse;
+  }
+
+  .upright {
+    animation: spin var(--dur) linear infinite reverse;
+  }
+
+  .ring[data-reverse] .upright {
+    animation-direction: normal;
+  }
+
+  .orbit:hover .ring,
+  .orbit:hover .upright {
+    animation-play-state: paused;
+  }
+
+  .pulse {
+    animation: ping 3.2s var(--ease-out) infinite;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ping {
+  0% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.1);
+  }
+}

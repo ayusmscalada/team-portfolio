@@ -1,40 +1,41 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useContent } from '@/content/ContentContext.jsx'
-import { sections } from '@/data/sections.js'
+import { visibleSections } from '@/data/sections.js'
 import { useUI } from '@/context/UIContext.jsx'
 import { scrollToId } from '@/lib/scrollTo.js'
 import s from './CommandPalette.module.css'
 
 function useCommands() {
-  const { theme, toggleTheme, accent, cycleAccent, motion, toggleMotion, copyEmail } = useUI()
-  const { profile } = useContent()
+  const { theme, toggleTheme, motion, toggleMotion, copyEmail } = useUI()
+  const content = useContent()
+  const { team } = content
 
   return useMemo(
     () =>
       [
-        ...sections.map((sec) => ({
+        ...visibleSections(content).map((sec) => ({
           id: `go-${sec.id}`,
           group: 'Navigate',
           label: sec.label,
           hint: `#${sec.id}`,
           run: () => scrollToId(sec.id),
         })),
-        { id: 'copy-email', group: 'Contact', label: 'Copy email address', hint: profile.email, run: copyEmail },
-        {
+        team.email && { id: 'copy-email', group: 'Contact', label: 'Copy email address', hint: team.email, run: copyEmail },
+        team.email && {
           id: 'mailto',
           group: 'Contact',
-          label: 'Write an email',
+          label: 'Write us an email',
           hint: 'mailto:',
           run: () => {
-            window.location.href = `mailto:${profile.email}`
+            window.location.href = `mailto:${team.email}`
           },
         },
-        profile.resumeUrl && {
-          id: 'resume',
+        team.deckUrl && {
+          id: 'deck',
           group: 'Contact',
-          label: 'Download resume',
-          hint: 'PDF',
-          run: () => window.open(profile.resumeUrl, '_blank', 'noopener'),
+          label: 'Open our deck',
+          hint: (/\.([a-z0-9]+)$/i.exec(team.deckUrl)?.[1] ?? 'file').toUpperCase(),
+          run: () => window.open(team.deckUrl, '_blank', 'noopener'),
         },
         {
           id: 'theme',
@@ -44,16 +45,17 @@ function useCommands() {
           run: () => toggleTheme(),
         },
         { id: 'motion', group: 'Preferences', label: motion === 'full' ? 'Pause animations' : 'Play animations', hint: motion, run: toggleMotion },
-        { id: 'accent', group: 'Preferences', label: 'Cycle accent colour', hint: accent, run: cycleAccent },
-        ...profile.socials.map((so) => ({
-          id: `link-${so.label}`,
-          group: 'Elsewhere',
-          label: so.label,
-          hint: `${so.handle} ↗`,
-          run: () => window.open(so.url, '_blank', 'noopener,noreferrer'),
-        })),
+        ...(team.socials ?? [])
+          .filter((so) => so.url)
+          .map((so, i) => ({
+            id: `link-${i}`,
+            group: 'Elsewhere',
+            label: so.label,
+            hint: `${so.url.replace(/^https?:\/\/(www\.)?/, '')} ↗`,
+            run: () => window.open(so.url, '_blank', 'noopener,noreferrer'),
+          })),
       ].filter(Boolean),
-    [theme, toggleTheme, accent, cycleAccent, motion, toggleMotion, copyEmail, profile],
+    [theme, toggleTheme, motion, toggleMotion, copyEmail, content, team],
   )
 }
 
@@ -142,7 +144,7 @@ export function CommandPalette() {
     >
       <div className={s.inputRow}>
         <span className={s.prompt} aria-hidden="true">
-          ~/portfolio <span className={s.caret}>›</span>
+          ~/team <span className={s.caret}>›</span>
         </span>
         <input
           ref={inputRef}

@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useId, useRef, useState } from 'react'
-import { deleteFiles, listFiles, uploadImage, uploadResume } from './api.js'
+import { deleteFiles, listFiles, uploadDoc, uploadImage } from './api.js'
 import s from './Admin.module.css'
 
 /* ---- editor state ------------------------------------------------------ */
@@ -236,7 +236,7 @@ export function Lines({ path, label, hint, rows = 4 }) {
 
 /* ---- image ------------------------------------------------------------- */
 
-export function ImageField({ path, label, hint }) {
+export function ImageField({ path, label, hint, empty = 'No image: a generated cover is used' }) {
   const id = useId()
   const [value = '', setValue] = useField(path)
   const { notify } = useEditor()
@@ -261,7 +261,7 @@ export function ImageField({ path, label, hint }) {
     <Label id={id} label={label} hint={hint}>
       <div className={s.image}>
         <div className={s.thumb} data-empty={!value}>
-          {value ? <img src={value} alt="" /> : <span>No image: a generated cover is used</span>}
+          {value ? <img src={value} alt="" /> : <span>{empty}</span>}
         </div>
         <div className={s.imageSide}>
           <input id={id} className={s.input} value={value} placeholder="Upload, or paste an image URL" onChange={(e) => setValue(e.target.value)} />
@@ -413,30 +413,70 @@ function ConfirmDelete({ onConfirm }) {
   )
 }
 
-/* ---- resume files -------------------------------------------------------- */
+
+/* ---- member picker ------------------------------------------------------- */
+
+/**
+ * Checkboxes for the team members who worked on something (stored as a list
+ * of member ids, in the order the members are listed on the Team tab).
+ */
+export function MemberPicker({ path, label, hint }) {
+  const { draft } = useEditor()
+  const [value, setValue] = useField(path)
+  const picked = new Set(Array.isArray(value) ? value : [])
+  const people = (draft.members?.people ?? []).filter((m) => m?.id)
+  const toggle = (id, on) => {
+    const next = new Set(picked)
+    on ? next.add(id) : next.delete(id)
+    setValue(people.map((m) => m.id).filter((x) => next.has(x)))
+  }
+  return (
+    <div className={s.field}>
+      <div className={s.labelRow}>
+        <span className={s.fakeLabel}>{label}</span>
+      </div>
+      {people.length === 0 ? (
+        <p className={s.hint}>Add people on the Team tab first.</p>
+      ) : (
+        <div className={s.checks}>
+          {people.map((m) => (
+            <label key={m.id} className={s.check} data-on={picked.has(m.id)}>
+              <input type="checkbox" checked={picked.has(m.id)} onChange={(e) => toggle(m.id, e.target.checked)} />
+              <span>{m.name || m.id}</span>
+            </label>
+          ))}
+        </div>
+      )}
+      {hint && <p className={s.hint}>{hint}</p>}
+    </div>
+  )
+}
+
+/* ---- team deck ----------------------------------------------------------- */
 
 const fileSize = (n) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1e3))} KB`)
 const fileDate = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '')
 
 /**
- * resumes stored in Vercel Blob (resumes/): upload, choose the one the
- * site links to (profile.resumeUrl, published with Save), open, and delete.
- * Deleting removes the file from storage; if the live site links to it, the
- * link is removed from the live site at once so it never points at nothing.
+ * Team decks / documents stored in Vercel Blob (docs/): upload, choose the
+ * one the site links to (team.deckUrl, published with Save), open, and
+ * delete. Deleting removes the file from storage; if the live site links to
+ * it, the link is removed from the live site at once so it never points at
+ * nothing.
  */
-export function ResumeManager() {
+export function DeckManager() {
   const { draft, saved, set, notify, publishField, onError } = useEditor()
   const [files, setFiles] = useState(null)
   const [busy, setBusy] = useState(false)
   const [loadError, setLoadError] = useState('')
   const fileRef = useRef(null)
-  const current = draft.profile?.resumeUrl ?? ''
-  const live = saved?.profile?.resumeUrl ?? ''
-  const choose = (url) => set(['profile', 'resumeUrl'], url)
+  const current = draft.team?.deckUrl ?? ''
+  const live = saved?.team?.deckUrl ?? ''
+  const choose = (url) => set(['team', 'deckUrl'], url)
 
   useEffect(() => {
     let off = false
-    listFiles('resumes')
+    listFiles('docs')
       .then((list) => !off && setFiles(list))
       .catch((err) => {
         if (off) return
@@ -452,13 +492,13 @@ export function ResumeManager() {
     if (!file) return
     setBusy(true)
     try {
-      const f = await uploadResume(file)
+      const f = await uploadDoc(file)
       setFiles((list) => [f, ...(list ?? [])])
       if (!current) {
         choose(f.url)
-        notify('resume uploaded and selected. Save changes to show it on the site.')
+        notify('Deck uploaded and selected. Save changes to show it on the site.')
       } else {
-        notify('resume uploaded. Select it, then save, to show it on the site.')
+        notify('Deck uploaded. Select it, then save, to show it on the site.')
       }
     } catch (err) {
       onError(err)
@@ -473,11 +513,11 @@ export function ResumeManager() {
       await deleteFiles([f.path])
       setFiles((list) => list.filter((x) => x.path !== f.path))
       if (live === f.url) {
-        await publishField(['profile', 'resumeUrl'], '')
-        notify('resume deleted, and the resume button was removed from the live site.')
+        await publishField(['team', 'deckUrl'], '')
+        notify('Deck deleted, and the deck button was removed from the live site.')
       } else {
         if (current === f.url) choose('')
-        notify('resume deleted.')
+        notify('Deck deleted.')
       }
     } catch (err) {
       onError(err)
@@ -490,21 +530,27 @@ export function ResumeManager() {
     <div className={s.files}>
       <div className={s.inline}>
         <button type="button" className={s.btn} disabled={busy} onClick={() => fileRef.current?.click()}>
-          {Icon.upload} {busy ? 'Uploading…' : 'Upload Resume'}
+          {Icon.upload} {busy ? 'Uploading…' : 'Upload deck'}
         </button>
-        <span className={s.hint}>PDF or Word, up to 4 MB.</span>
-        <input ref={fileRef} type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden onChange={(e) => onFile(e.target.files?.[0])} />
+        <span className={s.hint}>PDF, PowerPoint, Keynote or Word, up to 4 MB.</span>
+        <input
+          ref={fileRef}
+          type="file"
+          accept=".pdf,.ppt,.pptx,.key,.doc,.docx,application/pdf,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+          hidden
+          onChange={(e) => onFile(e.target.files?.[0])}
+        />
       </div>
 
-      {loadError && <p className={s.error}>Could not list Resumes: {loadError}</p>}
+      {loadError && <p className={s.error}>Could not list decks: {loadError}</p>}
 
       <ul className={s.fileList} aria-busy={files == null}>
         {files == null && <li className={s.fileEmpty}>Loading…</li>}
-        {files?.length === 0 && !loadError && <li className={s.fileEmpty}>No resumes uploaded yet.</li>}
+        {files?.length === 0 && !loadError && <li className={s.fileEmpty}>No decks uploaded yet.</li>}
         {files?.map((f) => (
           <li key={f.path} className={s.fileRow} data-selected={current === f.url}>
             <label className={s.filePick}>
-              <input type="radio" name="resume" checked={current === f.url} onChange={() => choose(f.url)} />
+              <input type="radio" name="deck" checked={current === f.url} onChange={() => choose(f.url)} />
               <span className={s.fileIcon}>{Icon.file}</span>
               <span className={s.fileMeta}>
                 <strong>{f.name}</strong>
@@ -526,10 +572,10 @@ export function ResumeManager() {
         {files != null && (
           <li className={s.fileRow} data-selected={!current}>
             <label className={s.filePick}>
-              <input type="radio" name="resume" checked={!current} onChange={() => choose('')} />
+              <input type="radio" name="deck" checked={!current} onChange={() => choose('')} />
               <span className={s.fileMeta}>
-                <strong>No Resume</strong>
-                <span>Hide the Resume button on the site</span>
+                <strong>No deck</strong>
+                <span>Hide the “Our deck” button on the site</span>
               </span>
             </label>
           </li>
@@ -538,7 +584,7 @@ export function ResumeManager() {
 
       {external && (
         <p className={s.hint}>
-          The site currently links to <code>{current}</code>, which is not a file in this list. Pick a file above or “No Resume” to replace it.
+          The site currently links to <code>{current}</code>, which is not a file in this list. Pick a file above or “No deck” to replace it.
         </p>
       )}
     </div>
